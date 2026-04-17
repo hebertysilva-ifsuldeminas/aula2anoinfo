@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabalho Prático: Dominando o DOM</title>
+    <style>
+        /* --- DESIGN SYSTEM MODERNO --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #4f46e5;    /* Indigo vibrante */
+            --secondary: #06b6d4;  /* Cyan moderno */
+            --success: #10b981;    /* Verde esmeralda */
+            --warning: #f59e0b;    /* Laranja alerta */
+            --danger: #ef4444;     /* Vermelho vivo */
+            --dark: #1e293b;       /* Azul escuro (texto) */
+            --bg-page: #f8fafc;    /* Fundo bem claro */
+            --bg-card: #ffffff;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-page); color: var(--dark); margin: 0; padding: 0; line-height: 1.6; }
+
+        /* HEADER */
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; text-align: center; padding: 3rem 1rem; clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); margin-bottom: 2rem; }
+        header h1 { margin: 0; font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; }
+        header p { margin: 10px 0 0 0; font-size: 1.1rem; opacity: 0.9; }
+
+        /* NAVEGAÇÃO */
+        .scorm-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0 20px; margin-top: -30px; position: relative; z-index: 10; }
+        .nav-btn { background: white; border: 2px solid transparent; color: var(--dark); padding: 12px 24px; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 50px; transition: all 0.3s ease; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .nav-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+
+        /* TELAS */
+        .scorm-screen { display: none; max-width: 1000px; margin: 2rem auto; padding: 40px; background: var(--bg-card); border-radius: 24px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); box-sizing: border-box; }
+        .scorm-screen.active { display: block; animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        h2 { color: var(--primary); font-size: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-top: 0; }
+        h3 { color: var(--dark); font-size: 1.3rem; margin: 0 0 10px 0; }
+
+        .alert-box { background: #fffbeb; color: #b45309; padding: 20px; border-left: 6px solid #f59e0b; border-radius: 12px; margin: 25px 0; font-weight: 600; }
+
+        /* GRID DE TEMAS */
+        .themes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 20px; }
+        .theme-card { background: #f8fafc; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; transition: transform 0.3s; display: flex; flex-direction: column; }
+        .theme-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .theme-info { padding: 20px; flex-grow: 1; }
+        .theme-info p { font-size: 0.95rem; color: #475569; margin-bottom: 15px; }
+        .tag { background: #e0e7ff; color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; margin-right: 5px; text-transform: uppercase; display: inline-block; margin-bottom: 5px;}
+
+        /* --- VISORES ANIMADOS DOS TEMAS --- */
+        .theme-demo { background: var(--dark); height: 140px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-bottom: 4px solid var(--secondary); flex-direction: column; padding: 15px; box-sizing: border-box;}
+
+        /* 1. Compras */
+        .demo-list { width: 100%; max-width: 200px; }
+        .demo-item { background: white; padding: 6px 12px; border-radius: 6px; margin-bottom: 5px; font-weight: bold; font-size: 0.85rem; animation: addRemoveItem 3s infinite; }
+        .demo-item:nth-child(2) { animation-delay: 1.5s; }
+        @keyframes addRemoveItem { 0%, 10% { opacity: 0; transform: scale(0.8); } 20%, 80% { opacity: 1; transform: scale(1); } 90%, 100% { opacity: 0; transform: translateY(-20px); } }
+
+        /* 2. Termômetro Visual */
+        .demo-termometro { padding: 10px 20px; border-radius: 8px; font-weight: bold; color: white; animation: termometroBg 4s infinite; text-align: center;}
+        .demo-termometro::after { content: "32°C - Muito Quente!"; animation: termometroText 4s infinite; }
+        @keyframes termometroBg { 0%, 45% {background: var(--danger);} 50%, 100% {background: var(--secondary);} }
+        @keyframes termometroText { 0%, 45% {content: "32°C - Muito Quente! 🥵";} 50%, 100% {content: "12°C - Muito Frio! 🥶";} }
+
+        /* 3. Cartão */
+        .demo-cartao { width: 180px; height: 80px; background: white; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: colorCartao 4s infinite; font-weight: bold; color: white;}
+        @keyframes colorCartao { 0%, 30% {background: var(--primary);} 33%, 63% {background: var(--warning);} 66%, 100% {background: var(--danger);} }
+
+        /* 4. Tabuada */
+        .demo-math { display: flex; flex-direction: column; color: var(--success); font-family: monospace; font-size: 1.2rem; font-weight: bold; }
+        .demo-math span { opacity: 0; animation: fadeUpMath 3s infinite; }
+        .demo-math span:nth-child(1) { animation-delay: 0s; } .demo-math span:nth-child(2) { animation-delay: 0.5s; } .demo-math span:nth-child(3) { animation-delay: 1s; }
+        @keyframes fadeUpMath { 0%, 100% { opacity: 0; transform: translateY(10px); } 20%, 80% { opacity: 1; transform: translateY(0); } }
+
+        /* 5. Semáforo */
+        .demo-semaforo { background: #334155; padding: 10px; border-radius: 20px; display: flex; gap: 15px; }
+        .luz { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; transition: 0.3s; }
+        .luz.r { animation: glowRed 4s infinite; } .luz.y { animation: glowYellow 4s infinite; } .luz.g { animation: glowGreen 4s infinite; }
+        @keyframes glowRed { 0%, 33% { background: var(--danger); box-shadow: 0 0 15px var(--danger); } 34%, 100% { background: #1e293b; box-shadow: none; } }
+        @keyframes glowYellow { 0%, 33%, 67%, 100% { background: #1e293b; box-shadow: none; } 34%, 66% { background: var(--warning); box-shadow: 0 0 15px var(--warning); } }
+        @keyframes glowGreen { 0%, 66% { background: #1e293b; box-shadow: none; } 67%, 100% { background: var(--success); box-shadow: 0 0 15px var(--success); } }
+
+        /* 6. Mad Libs (História) */
+        .demo-historia { color: white; font-size: 1rem; text-align: center; font-weight: bold;}
+        .demo-historia span { color: var(--secondary); animation: pulseText 2s infinite;}
+        @keyframes pulseText { 0%, 100% {opacity: 1;} 50% {opacity: 0.5;} }
+
+        /* 7. Escada */
+        .demo-escada { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; width: 100%; padding-left: 40px;}
+        .degrau { height: 15px; background: var(--secondary); border-radius: 4px; opacity: 0; animation: buildStairs 3s infinite; }
+        .degrau:nth-child(1) { width: 20px; animation-delay: 0s; } .degrau:nth-child(2) { width: 40px; animation-delay: 0.5s; } .degrau:nth-child(3) { width: 60px; animation-delay: 1s; } .degrau:nth-child(4) { width: 80px; animation-delay: 1.5s; }
+        @keyframes buildStairs { 0% {opacity: 0; transform: translateX(-20px);} 20%, 100% {opacity: 1; transform: translateX(0);} }
+
+        /* 8. IMC */
+        .demo-imc-box { padding: 10px 20px; border-radius: 8px; font-weight: bold; color: white; animation: imcBg 6s infinite; text-align: center;}
+        .demo-imc-box::after { content: "IMC: 22 (Normal)"; animation: imcText 6s infinite; }
+        @keyframes imcBg { 0%, 30% {background: var(--success);} 33%, 63% {background: var(--warning);} 66%, 100% {background: var(--danger);} }
+        @keyframes imcText { 0%, 30% {content: "IMC: 22.5 (Normal)";} 33%, 63% {content: "IMC: 28.1 (Sobrepeso)";} 66%, 100% {content: "IMC: 33.4 (Obesidade)";} }
+
+        /* 9. Extrato */
+        .demo-extrato { color: white; font-family: monospace; font-size: 1.1rem; }
+        .demo-extrato div { animation: extratoAparece 4s infinite; opacity: 0; }
+        .demo-extrato .compra { color: var(--danger); } .demo-extrato .saldo { color: var(--success); font-weight: bold; font-size: 1.3rem; margin-top: 5px;}
+        .demo-extrato div:nth-child(1) { animation-delay: 0s; } .demo-extrato div:nth-child(2) { animation-delay: 1s; } .demo-extrato div:nth-child(3) { animation-delay: 2s; }
+        @keyframes extratoAparece { 0%, 5% {opacity: 0;} 10%, 90% {opacity: 1;} 100% {opacity: 0;} }
+
+        /* 10. Sorteio */
+        .demo-sorteio { display: flex; gap: 8px; }
+        .bola { width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9rem; opacity: 0; animation: popBola 4s infinite; }
+        .bola:nth-child(1) {animation-delay: 0s;} .bola:nth-child(2) {animation-delay: 0.4s;} .bola:nth-child(3) {animation-delay: 0.8s;}
+        @keyframes popBola { 0%, 10% {opacity:0; transform:scale(0) rotate(-180deg);} 20%, 90% {opacity:1; transform:scale(1) rotate(0deg);} 100% {opacity:0; transform:scale(0);} }
+
+        /* --- FORMULÁRIO --- */
+        .form-container { background: #f8fafc; padding: 30px; border-radius: 16px; margin-bottom: 30px; border: 1px solid #e2e8f0; }
+        .input-group { display: flex; gap: 15px; margin-bottom: 15px; }
+        .input-group input, .input-full { flex: 1; padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s; box-sizing: border-box; width: 100%; margin-bottom: 15px; font-family: 'Inter', sans-serif; }
+        .input-group input:focus, .input-full:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 15px 20px; border-radius: 12px; cursor: pointer; font-weight: 800; width: 100%; font-size: 1.1rem; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-submit:hover { background: #4338ca; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3); }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none;}
+
+        .project-list { list-style: none; padding: 0; display: grid; gap: 15px; }
+        .project-list li { background: white; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); transition: 0.3s; }
+        .project-list li:hover { transform: translateX(5px); border-left-color: var(--primary); }
+
+        .loader { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite; margin-right: 10px; vertical-align: middle; display: none; }
+
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) { .input-group { flex-direction: column; } header { clip-path: none; border-radius: 0 0 30px 30px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Trabalho Prático: DOM</h1>
+        <p>Desenvolvendo Aplicações Web Dinâmicas com JS (Aulas 1 a 6)</p>
+    </header>
+
+    <div class="scorm-nav">
+        <button class="nav-btn active" onclick="showScreen('screen1')">1. Regras Gerais</button>
+        <button class="nav-btn" onclick="showScreen('screen2')">2. Galeria de Temas</button>
+        <button class="nav-btn" onclick="showScreen('screen3')">3. Escolher Tema</button>
+        <button class="nav-btn" onclick="showScreen('screen4')">4. Como Entregar</button>
+    </div>
+
+    <div id="screen1" class="scorm-screen active">
+        <h2>1. Objetivo e Regras Técnicas</h2>
+        <p>Neste trabalho em dupla, vocês irão construir uma aplicação web aplicando estritamente a lógica de programação e os comandos de Manipulação do DOM vistos nas Aulas 1 a 6.</p>
+        
+        <div class="alert-box">
+            <strong>⚠️ ATENÇÃO - FLUXO DO PROGRAMA:</strong> Como ainda não estudamos formulários HTML ou cliques em botões (<code>addEventListener</code>), o seu JavaScript deverá rodar <strong>assim que a página carregar</strong>. Use o comando <code>prompt()</code> para fazer perguntas ao usuário e capturar os dados, e depois use o DOM para desenhar o resultado na tela!
+        </div>
+
+        <h3>Obrigatório no código JavaScript:</h3>
+        <ul style="font-size: 1.1rem; line-height: 2;">
+            <li>Uso do <code>prompt()</code> para coletar dados do usuário.</li>
+            <li>Uso de <strong>Estrutura Condicional</strong> (<code>if/else</code> ou <code>switch</code>).</li>
+            <li>Uso de <strong>Estrutura de Repetição</strong> (<code>for</code> ou <code>while</code>).</li>
+            <li>Seleção de elementos (ex: uma div vazia) usando seletores como o <code>document.querySelector()</code>.</li>
+            <li>Criação de elementos na tela via <code>document.createElement()</code> e <code>appendChild()</code>, <code>innerHTML</code>, etc.</li>
+            <li>Modificação de estilos CSS via JS (<code>node.style</code> ou <code>node.classList</code>).</li>
+        </ul>
+    </div>
+
+    <div id="screen2" class="scorm-screen">
+        <h2>2. Galeria de Sugestões (Uso do <code>prompt</code>)</h2>
+        <p>Escolha uma das ideias abaixo. Todas elas funcionam perguntando dados ao usuário via caixa de alerta (prompt) e renderizando os resultados na tela logo em seguida.</p>
+        
+        <div class="themes-grid">
+            
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-list"><div class="demo-item"><span style="color: black;">👉 Feijão</span></div><div class="demo-item"><span style="color: black;">👉 Arroz</span></div></div></div>
+                <div class="theme-info">
+                    <h3>1. Lista de Compras Infinita</h3>
+                    <p>Um laço <code>while</code> abre o prompt pedindo um item. O laço só para quando o usuário digitar "sair". Cada item é adicionado como uma tag <code>&lt;li&gt;</code> na tela.</p>
+                    <div><span class="tag">While</span><span class="tag">Prompt</span><span class="tag">appendChild</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-termometro"></div></div>
+                <div class="theme-info">
+                    <h3>2. Termômetro Visual</h3>
+                    <p>O prompt pede a temperatura do dia em ºC. O JS avalia a temperatura e cria um card no HTML com cores dinâmicas (ex: azul para frio, vermelho para calor).</p>
+                    <div><span class="tag">If/Else</span><span class="tag">Prompt</span><span class="tag">node.style</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-cartao"><div>Seu Nome Aqui</div><div style="font-size:0.8rem; font-weight:normal;">Profissão</div></div></div>
+                <div class="theme-info">
+                    <h3>3. Gerador de Cartão</h3>
+                    <p>Pede Nome, Profissão e uma Cor (em inglês). O JS constrói um "cartão de visitas" na tela e usa a cor digitada para pintar o fundo do elemento.</p>
+                    <div><span class="tag">createElement</span><span class="tag">Prompt</span><span class="tag">node.style</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-math"><span>5 x 1 = 5</span><span>5 x 2 = 10</span><span>5 x 3 = 15</span></div></div>
+                <div class="theme-info">
+                    <h3>4. Tabuada Dinâmica</h3>
+                    <p>O prompt pergunta "Qual a tabuada?". O JS pega esse número e roda um laço <code>for</code> de 1 a 10, criando parágrafos com as multiplicações na tela.</p>
+                    <div><span class="tag">Laço For</span><span class="tag">Prompt</span><span class="tag">appendChild</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-semaforo"><div class="luz r"></div><div class="luz y"></div><div class="luz g"></div></div></div>
+                <div class="theme-info">
+                    <h3>5. Semáforo por Texto</h3>
+                    <p>O prompt pergunta "Verde, Amarelo ou Vermelho?". Usando <code>switch/case</code>, o JS cria uma div gigante no meio da tela com a cor digitada.</p>
+                    <div><span class="tag">Switch/Case</span><span class="tag">Prompt</span><span class="tag">createElement</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-historia">O <span>cachorro</span> <span>verde</span><br>foi passear no <span>parque</span>.</div></div>
+                <div class="theme-info">
+                    <h3>6. Máquina de História</h3>
+                    <p>O script faz 3 perguntas: um animal, uma cor e um lugar. Ele junta as variáveis numa frase e cria um texto enorme centralizado no HTML.</p>
+                    <div><span class="tag">Variáveis</span><span class="tag">Prompt</span><span class="tag">textContent</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-escada"><div class="degrau"></div><div class="degrau"></div><div class="degrau"></div><div class="degrau"></div></div></div>
+                <div class="theme-info">
+                    <h3>7. Construtor de Escada</h3>
+                    <p>Pergunta: "Quantos degraus?". O laço <code>for</code> cria as divs alterando matematicamente o width de cada uma para formar uma escada visual.</p>
+                    <div><span class="tag">For</span><span class="tag">Prompt</span><span class="tag">style.width</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-imc-box"></div></div>
+                <div class="theme-info">
+                    <h3>8. Calculadora de IMC</h3>
+                    <p>Pede Peso e Altura via prompt. O JS calcula e cria um elemento no HTML. A cor de fundo muda baseada na faixa de peso (If/Else If).</p>
+                    <div><span class="tag">If/Else If</span><span class="tag">Prompt</span><span class="tag">node.style</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-extrato"><div>Compra: - R$ 50</div><div class="compra">Compra: - R$ 120</div><div class="saldo">Saldo Final: R$ 830</div></div></div>
+                <div class="theme-info">
+                    <h3>9. Extrato Bancário</h3>
+                    <p>Um laço pede valores de compras até digitar 0. Subtrai do saldo, anexa textos vermelhos das compras e um texto verde do saldo final.</p>
+                    <div><span class="tag">While</span><span class="tag">Prompt</span><span class="tag">Matemática</span></div>
+                </div>
+            </div>
+
+            <div class="theme-card">
+                <div class="theme-demo"><div class="demo-sorteio"><div class="bola">12</div><div class="bola">44</div><div class="bola">07</div></div></div>
+                <div class="theme-info">
+                    <h3>10. Sorteador de Bolinhas</h3>
+                    <p>Pergunta: "Quantos sorteios?". O laço cria a quantidade de divs redondas solicitadas, preenchendo-as com <code>Math.random()</code>.</p>
+                    <div><span class="tag">For/While</span><span class="tag">Prompt</span><span class="tag">createElement</span></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="screen3" class="scorm-screen">
+        <h2>3. Reserve o Tema da sua Dupla</h2>
+        <p>Registre os nomes da dupla e o tema escolhido abaixo. Os dados são sincronizados em tempo real com toda a turma.</p>
+
+        <div class="form-container">
+            <div class="input-group">
+                <input type="text" id="aluno1" placeholder="👤 Nome do Aluno 1">
+                <input type="text" id="aluno2" placeholder="👤 Nome do Aluno 2">
+            </div>
+            <input type="text" id="temaEscolhido" class="input-full" placeholder="🚀 Digite o tema (Ex: Termômetro Visual)">
+            <button id="btnRegistrar" onclick="registrarTema()" class="btn-submit">
+                <span class="loader" id="loader"></span>
+                <span id="btnText">Registrar Meu Tema</span>
+            </button>
+            <p id="mensagemStatus" style="font-weight: bold; display: none; margin-top: 15px; text-align: center; font-size: 1.1rem;"></p>
+        </div>
+
+        <h3>📋 Lista Oficial da Turma:</h3>
+        <p id="carregandoLista" style="color: var(--primary); font-style: italic; font-weight: 600;">Sincronizando com a nuvem...</p>
+        <ul id="listaTemas" class="project-list">
+            </ul>
+    </div>
+
+    <div id="screen4" class="scorm-screen">
+        <h2>4. Roteiro de Entrega</h2>
+        <p>Após finalizarem o desenvolvimento, sigam os passos rigorosamente para não perderem nota na entrega:</p>
+        
+        <ol style="font-size: 1.1rem; line-height: 2;">
+            <li>Crie uma pasta com o nome da dupla (Ex: <code>Trabalho_Joao_Maria</code>).</li>
+            <li>Coloque dentro os arquivos <code>index.html</code>, <code>style.css</code> e <code>script.js</code>.</li>
+            <li>Compacte a pasta em um arquivo <strong>.zip</strong>.</li>
+            <li>Acesse a <strong>Sala Virtual</strong> e envie a tarefa no local indicado pelo professor.</li>
+        </ol>
+
+        <div class="alert-box" style="background: #e0f2fe; color: #0369a1; border-color: #0ea5e9;">
+            <strong>🏆 Critérios de Avaliação (Valor total: 3,0 pontos):</strong><br><br>
+            • <strong>Funcionalidade (1,0 pt):</strong> O fluxo de <code>prompt</code> roda e o resultado aparece na tela sem erros?<br>
+            • <strong>Uso Correto das Ferramentas (1,5 pts):</strong> Utilizou if/else, laços e os comandos de criação do DOM exigidos?<br>
+            • <strong>Organização (0,5 pt):</strong> Código bem indentado e HTML semântico base?
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // PROFESSOR: COLE A URL FUNCIONAL AQUI 
+        // ==========================================
+        const URL_DA_SUA_API = "https://script.google.com/macros/s/AKfycbz7jkSeamPBTdUmIj7wZ5tPqm5lozGbEcAx7EDaIA4pdRECkj8ZR_H-BC7HZCJbbJJMnQ/exec";
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.scorm-screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            event.target.classList.add('active');
+
+            if(screenId === 'screen3') {
+                carregarTemasDoBanco();
+            }
+        }
+
+        function carregarTemasDoBanco() {
+            document.getElementById('carregandoLista').style.display = 'block';
+            
+            fetch(URL_DA_SUA_API)
+                .then(response => response.json())
+                .then(data => {
+                    const lista = document.getElementById('listaTemas');
+                    lista.innerHTML = ''; 
+                    document.getElementById('carregandoLista').style.display = 'none';
+
+                    if(data.length === 0) {
+                        lista.innerHTML = '<li style="text-align: center; color: #64748b;">Nenhum tema registrado ainda. Sejam os primeiros! 🚀</li>';
+                        return;
+                    }
+
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <strong style="color: var(--primary); font-size: 1.1rem;">Tema:</strong> <span style="font-size: 1.1rem; color: var(--dark); font-weight: 600;">${item.tema}</span> 
+                            <br>
+                            <span style="color: #64748b; font-size: 0.95rem; margin-top: 5px; display: inline-block;">🧑‍💻 Dupla: ${item.aluno1} & ${item.aluno2}</span>
+                        `;
+                        lista.appendChild(li);
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('carregandoLista').innerText = "Erro ao carregar dados. Tente novamente mais tarde.";
+                    console.error("Erro no fetch:", error);
+                });
+        }
+
+        function registrarTema() {
+            const aluno1 = document.getElementById('aluno1').value.trim();
+            const aluno2 = document.getElementById('aluno2').value.trim();
+            const tema = document.getElementById('temaEscolhido').value.trim();
+            const msgStatus = document.getElementById('mensagemStatus');
+            const btn = document.getElementById('btnRegistrar');
+
+            if (!aluno1 || !aluno2 || !tema) {
+                mostrarMensagem(msgStatus, "⚠️ Por favor, preencha todos os campos da dupla e o tema.", "var(--danger)");
+                return;
+            }
+
+            btn.disabled = true;
+            document.getElementById('loader').style.display = 'inline-block';
+            document.getElementById('btnText').innerText = "Processando...";
+
+            const urlFinal = `${URL_DA_SUA_API}?action=save&aluno1=${encodeURIComponent(aluno1)}&aluno2=${encodeURIComponent(aluno2)}&tema=${encodeURIComponent(tema)}`;
+
+            fetch(urlFinal)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        mostrarMensagem(msgStatus, "🎉 Tema registrado com sucesso!", "var(--success)");
+                        document.getElementById('aluno1').value = '';
+                        document.getElementById('aluno2').value = '';
+                        document.getElementById('temaEscolhido').value = '';
+                        carregarTemasDoBanco(); 
+                    } else if (data.status === 'error') {
+                        mostrarMensagem(msgStatus, "⚠️ Atenção: " + data.message, "#b45309"); 
+                    }
+                })
+                .catch(error => {
+                    mostrarMensagem(msgStatus, "❌ Erro na comunicação com o servidor.", "var(--danger)");
+                    console.error("Erro no envio:", error);
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('btnText').innerText = "Registrar Meu Tema";
+                });
+        }
+
+        function mostrarMensagem(elemento, texto, cor) {
+            elemento.innerText = texto;
+            elemento.style.color = cor;
+            elemento.style.display = 'block';
+            setTimeout(() => { elemento.style.display = 'none'; }, 6000);
+        }
+    </script>
+</body>
+</html>

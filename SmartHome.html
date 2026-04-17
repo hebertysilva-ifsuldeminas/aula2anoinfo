@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home - Guia Detalhado de DOM</title>
+    <style>
+        /* ==========================================
+           ESTILOS DO PAINEL SMART HOME
+           ========================================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 { color: #2c3e50; margin-bottom: 10px; margin-top: 0; }
+
+        .aviso-importante {
+            background-color: #e8f4f8;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #2980b9;
+        }
+
+        .container { display: flex; gap: 20px; flex-wrap: wrap; }
+
+        .coluna {
+            flex: 1;
+            min-width: 350px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e1e8ed;
+        }
+
+        /* Estilos dos Passos de Estudo */
+        .passo {
+            background: #fdfdfd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .teoria {
+            font-size: 15px;
+            color: #444;
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        button {
+            background-color: #3498db;
+            color: #ffffff;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        button:hover { background-color: #2980b9; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+
+        /* Estilos dos Dispositivos (O DOM) */
+        .painel-dispositivos { padding: 0; }
+        .dispositivo {
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            margin: 8px 0;
+            padding: 15px;
+            border-radius: 8px;
+            list-style-type: none;
+            transition: all 0.4s ease;
+            border: 1px solid #dcdde1;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .dispositivo::before {
+            content: "🔌";
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .lampada::before { content: "💡"; filter: grayscale(100%); transition: 0.4s; }
+        .camera::before { content: "📷"; }
+
+        /* Classes adicionadas via JavaScript */
+        .lampada-ligada {
+            background-color: #fef9e7 !important;
+            border-color: #f1c40f !important;
+            color: #d35400;
+        }
+        .lampada-ligada::before { filter: grayscale(0%); text-shadow: 0 0 10px #f1c40f; }
+
+        .dispositivo-novo {
+            background-color: #e8f8f5 !important;
+            border-color: #1abc9c !important;
+            color: #16a085;
+        }
+
+        .notificacao {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #fadbd8;
+            border: 1px solid #e74c3c;
+            border-radius: 8px;
+            color: #c0392b;
+            display: none;
+            text-align: center;
+        }
+
+        .status-online { color: #27ae60 !important; font-weight: bold; }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animar-entrada { animation: fadeIn 0.5s ease forwards; }
+
+        /* NOVOS ESTILOS PARA A ÁREA DE DOWNLOAD/ENVIO */
+        .area-missao {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .area-missao h3 { color: #f1c40f; margin: 0 0 5px 0; }
+        .area-missao p { margin: 0; font-size: 14px; color: #ecf0f1; }
+        .botoes-acao { display: flex; gap: 10px; }
+        .btn-acao {
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .btn-baixar { background-color: #1abc9c; color: #16a085; color: white; border: 2px solid #1abc9c; }
+        .btn-baixar:hover { background-color: #16a085; }
+        .btn-enviar { background-color: transparent; color: #f1c40f; border: 2px solid #f1c40f; }
+        .btn-enviar:hover { background-color: #f1c40f; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <h1>Painel de Controle: Smart Home</h1>
+    <div class="area-missao">
+        <div class="">
+        <strong>Bem-vindo ao Treinamento Prático!</strong> <br>
+        O DOM é uma forma padronizada multiplataforma para representação de elementos.<br> Leia cada passo para entender a lógica por trás dos métodos em JavaScript e clique no botão para ver o resultado visual na interface.
+        <br>Baixe o arquivo base e programe a automação da casa!
+    </div>
+        <div class="botoes-acao">
+            <a href="base.html" download="index.html" class="btn-acao btn-baixar">📥 Baixar Arquivo Base</a>
+            
+        
+        </div></div>
+    
+    
+
+    <div class="container">
+        
+        <section class="coluna" style="flex: 1.5;">
+            <h2>Guia Interativo de Comandos</h2>
+
+            <div class="passo">
+                <h4>1. Ligar Servidor (getElementById & textContent)</h4>
+                <div class="teoria">
+                    Para manipular um elemento específico, primeiro precisamos encontrá-lo. O método <strong>getElementById</strong> busca na página o elemento que possui o identificador exato que desejamos. Uma vez encontrado, podemos usar a propriedade <strong>textContent</strong> para ler ou substituir o texto puro que está dentro dele. Tudo que for inserido será tratado como texto simples, sem interpretar marcações HTML, o que é ótimo para garantir segurança na inserção de dados.
+                </div>
+                <button id="btn-passo1" onclick="executarPasso1()">Executar Efeito Visão: Ligar Servidor</button>
+            </div>
+
+            <div class="passo">
+                <h4>2. Acender Luzes (querySelectorAll & forEach)</h4>
+                <div class="teoria">
+                    Quando precisamos alterar vários elementos ao mesmo tempo (como agrupar todas as lâmpadas da casa), usamos o <strong>querySelectorAll</strong> passando a classe desejada. Diferente do método anterior, ele não retorna um elemento único, mas sim uma lista (NodeList). Como temos uma lista em mãos, o JavaScript exige que utilizemos um laço de repetição, como o <strong>forEach</strong>, para visitar cada item individualmente e aplicar as mudanças necessárias (como alterar sua cor ou classe).
+                </div>
+                <button id="btn-passo2" onclick="executarPasso2()">Executar Efeito Visual: Acender Tudo</button>
+            </div>
+
+            <div class="passo">
+                <h4>3. Instalar Ar Condicionado (createElement & appendChild)</h4>
+                <div class="teoria">
+                    A criação de elementos dinâmicos ocorre em duas etapas. Primeiro, usamos o <strong>createElement</strong> informando qual tag HTML queremos criar (por exemplo, um item de lista). Esse elemento passa a existir imediatamente na memória do navegador, mas de forma invisível. Após configurarmos seu texto e suas classes, utilizamos o método <strong>appendChild</strong> em um elemento "pai" que já existe na página. Esse método é o responsável por "colar" o nosso novo elemento no final da lista visível.
+                </div>
+                <button id="btn-passo3" onclick="executarPasso3()">Executar Efeito Visual: Instalar Aparelho</button>
+            </div>
+
+            <div class="passo">
+                <h4>4. Alerta Meteorológico (innerHTML)</h4>
+                <div class="teoria">
+                    Enquanto o textContent insere apenas texto simples, a propriedade <strong>innerHTML</strong> permite injetar conteúdo que o navegador interpreta como código HTML real. Isso significa que podemos enviar tags de formatação, como negritos, itálicos ou quebras de linha, diretamente para dentro de uma estrutura. É uma ferramenta muito poderosa para criar painéis e notificações, mas deve ser usada com cautela para não abrir brechas estruturais no layout.
+                </div>
+                <button id="btn-passo4" onclick="executarPasso4()">Executar Efeito Visual: Simular Alerta</button>
+            </div>
+
+            <div class="passo">
+                <h4>5. Adicionar Câmera Extra (cloneNode)</h4>
+                <div class="teoria">
+                    Em vez de criar um elemento complexo do zero e configurar todas as suas classes, textos e estilos novamente, podemos pegar um "atalho". O método <strong>cloneNode</strong> pega um elemento que já existe na tela e faz uma cópia idêntica dele. Ao passar o parâmetro <em>true</em>, garantimos que ele copie não apenas a tag principal, mas todo o conteúdo interno dela. Depois de clonado, basta usar novamente o appendChild para colocar essa cópia operando na tela.
+                </div>
+                <button id="btn-passo5" onclick="executarPasso5()">Executar Efeito Visual: Clonar Câmera</button>
+            </div>
+            
+        </section>
+
+        <section class="coluna" style="background-color: #fafbfc; border: 2px dashed #bdc3c7; flex: 1; align-self: flex-start; position: sticky; top: 20px;">
+            <h2>Visão do Aplicativo</h2>
+            <p style="color: #7f8c8d; font-size: 14px;">Observe as alterações acontecendo nesta área.</p>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e1e8ed; margin-top: 20px;">
+                <h3 style="color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px;">Residência: Prof. Heberty</h3>
+                <p>Status do Sistema: <span id="status-estudo" style="color: #e74c3c; font-weight: bold;">Offline</span></p>
+                
+                <h4 style="margin-top: 20px; color: #7f8c8d;">Dispositivos Conectados:</h4>
+                <ul id="rede-estudo" class="painel-dispositivos">
+                    <li class="dispositivo lampada">Lâmpada da Sala</li>
+                    <li class="dispositivo lampada">Lâmpada do Quarto</li>
+                    <li class="dispositivo camera">Câmera Frontal</li>
+                </ul>
+                <div id="alerta-estudo" class="notificacao"></div>
+            </div>
+        </section>
+        
+    
+
+    </div>
+    
+
+    <script>
+        function executarPasso1() {
+            const status = document.getElementById('status-estudo');
+            status.textContent = 'Online e Operante';
+            status.classList.add('status-online');
+            document.getElementById('btn-passo1').disabled = true;
+            document.getElementById('btn-passo1').textContent = 'Concluído ✓';
+        }
+
+        function executarPasso2() {
+            const lampadas = document.querySelectorAll('#rede-estudo .lampada');
+            lampadas.forEach(lampada => {
+                lampada.classList.add('lampada-ligada');
+                lampada.textContent = lampada.textContent + ' (Ligada)';
+            });
+            document.getElementById('btn-passo2').disabled = true;
+            document.getElementById('btn-passo2').textContent = 'Concluído ✓';
+        }
+
+        function executarPasso3() {
+            const rede = document.getElementById('rede-estudo');
+            const arCondicionado = document.createElement('li');
+            arCondicionado.textContent = 'Ar Condicionado (23°C)';
+            arCondicionado.className = 'dispositivo dispositivo-novo animar-entrada';
+            rede.appendChild(arCondicionado);
+            document.getElementById('btn-passo3').disabled = true;
+            document.getElementById('btn-passo3').textContent = 'Concluído ✓';
+        }
+
+        function executarPasso4() {
+            const alerta = document.getElementById('alerta-estudo');
+            alerta.style.display = 'block';
+            alerta.innerHTML = '<strong>Alerta Climático:</strong><br>Chuva detectada. Fechando janelas remotamente!';
+            alerta.classList.add('animar-entrada');
+            document.getElementById('btn-passo4').disabled = true;
+            document.getElementById('btn-passo4').textContent = 'Concluído ✓';
+        }
+
+        function executarPasso5() {
+            const cameraOriginal = document.querySelector('#rede-estudo .camera');
+            const rede = document.getElementById('rede-estudo');
+            const cloneCamera = cameraOriginal.cloneNode(true);
+            cloneCamera.textContent = 'Câmera da Garagem (Clone)';
+            cloneCamera.classList.add('dispositivo-novo', 'animar-entrada');
+            rede.appendChild(cloneCamera);
+            document.getElementById('btn-passo5').disabled = true;
+            document.getElementById('btn-passo5').textContent = 'Concluído ✓';
+        }
+    </script>
+</body>
+</html>
